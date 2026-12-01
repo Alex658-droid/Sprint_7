@@ -12,7 +12,7 @@ class OrderMethods:
 
     @allure.step("Получить список заказов")
     def get_orders_list(self):
-        return request_with_retry("GET", f"{BASE_URL}/api/v1/orders", retries=3, pause=3, timeout=30)
+        return request_with_retry("GET", f"{BASE_URL}/api/v1/orders", timeout=30)
 
     @allure.step("Принять заказ {order_id} курьером {courier_id}")
     def accept_order(self, order_id, courier_id=None):

@@ -1,6 +1,6 @@
 import allure
 
-from generate_courier import register_new_courier_and_return_login_password
+from data import ERROR_COURIER_NOT_FOUND, ERROR_DELETE_WITHOUT_ID
 from methods.courier_methods import CourierMethods
 
 
@@ -21,15 +21,15 @@ class TestDeleteCourier:
         courier = CourierMethods()
         with allure.step("Отправить запрос на удаление без id"):
             response = courier.delete_courier()
-        with allure.step("Проверить код ответа 404 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 404 и текст ошибки"):
             assert response.status_code == 404
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_DELETE_WITHOUT_ID
 
-    @allure.title("Удаление с несуществующим id возвращает ошибку")
+    @allure.title("Удаление с несуществующим id возвращает ошибку 404")
     def test_delete_courier_nonexistent_id(self):
         courier = CourierMethods()
         with allure.step("Отправить запрос на удаление с несуществующим id"):
             response = courier.delete_courier(999999)
-        with allure.step("Проверить код ответа 404 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 404 и текст ошибки"):
             assert response.status_code == 404
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_COURIER_NOT_FOUND

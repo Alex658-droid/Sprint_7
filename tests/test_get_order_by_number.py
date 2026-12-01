@@ -1,6 +1,6 @@
 import allure
 
-from data import ORDER_PAYLOAD
+from data import ERROR_NOT_ENOUGH_DATA_FOR_SEARCH, ERROR_ORDER_TRACK_NOT_FOUND
 from methods.order_methods import OrderMethods
 
 
@@ -22,15 +22,15 @@ class TestGetOrderByNumber:
         orders = OrderMethods()
         with allure.step("Запросить заказ без трек-номера"):
             response = orders.get_order_by_number()
-        with allure.step("Проверить код ответа 400 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 400 и текст ошибки"):
             assert response.status_code == 400
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_NOT_ENOUGH_DATA_FOR_SEARCH
 
     @allure.title("Запрос с несуществующим заказом возвращает ошибку")
     def test_get_order_nonexistent_track(self):
         orders = OrderMethods()
         with allure.step("Запросить заказ с несуществующим трек-номером"):
             response = orders.get_order_by_number(999999)
-        with allure.step("Проверить код ответа 404 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 404 и текст ошибки"):
             assert response.status_code == 404
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_ORDER_TRACK_NOT_FOUND

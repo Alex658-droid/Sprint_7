@@ -2,6 +2,7 @@ import allure
 import pytest
 import requests
 
+from data import ERROR_ACCOUNT_NOT_FOUND, ERROR_LOGIN_NOT_ENOUGH_DATA
 from methods.courier_methods import CourierMethods
 
 
@@ -27,22 +28,16 @@ class TestLoginCourier:
         del payload[field]
         with allure.step(f"Авторизоваться без поля «{field}»"):
             response = courier.login_courier(payload)
-        with allure.step("Проверить код ответа 400 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 400 и текст ошибки"):
             assert response.status_code == 400
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_LOGIN_NOT_ENOUGH_DATA
 
     @allure.title("Логин без поля password приводит к зависанию ручки (дефект)")
     def test_login_without_password_hangs(self, registered_courier):
         courier = CourierMethods()
         with allure.step("Авторизоваться без поля password"):
-            try:
-                response = courier.login_courier({"login": registered_courier["login"]})
-            except requests.exceptions.ReadTimeout:
-                with allure.step("Ручка не ответила за 3 попытки по 15 секунд — дефект подтверждён"):
-                    assert True
-                return
-        with allure.step("Проверить, что вместо ошибки 400 вернулась 504 — дефект подтверждён"):
-            assert response.status_code == 504
+            with pytest.raises(requests.exceptions.Timeout):
+                courier.login_courier({"login": registered_courier["login"]})
 
     @allure.title("Ошибка при неверном пароле")
     def test_login_wrong_password(self, registered_courier):
@@ -51,9 +46,9 @@ class TestLoginCourier:
             response = courier.login_courier(
                 {"login": registered_courier["login"], "password": "wrong_password"}
             )
-        with allure.step("Проверить код ответа 404 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 404 и текст ошибки"):
             assert response.status_code == 404
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_ACCOUNT_NOT_FOUND
 
     @allure.title("Ошибка при авторизации под несуществующим пользователем")
     def test_login_nonexistent_user(self, courier_data):
@@ -62,6 +57,6 @@ class TestLoginCourier:
             response = courier.login_courier(
                 {"login": courier_data["login"], "password": courier_data["password"]}
             )
-        with allure.step("Проверить код ответа 404 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 404 и текст ошибки"):
             assert response.status_code == 404
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_ACCOUNT_NOT_FOUND

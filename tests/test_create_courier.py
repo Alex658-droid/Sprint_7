@@ -1,6 +1,7 @@
 import allure
 import pytest
 
+from data import ERROR_COURIER_NOT_ENOUGH_DATA, ERROR_LOGIN_ALREADY_USED
 from methods.courier_methods import CourierMethods
 
 
@@ -33,9 +34,9 @@ class TestCreateCourier:
             assert courier.create_courier(payload).status_code == 201
         with allure.step("Создать курьера с тем же логином второй раз"):
             response = courier.create_courier(payload)
-        with allure.step("Проверить код ответа 409 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 409 и текст ошибки"):
             assert response.status_code == 409
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_LOGIN_ALREADY_USED
 
     @allure.title("Нельзя создать курьера без поля «{field}»")
     @pytest.mark.parametrize("field", ["login", "password"])
@@ -49,9 +50,9 @@ class TestCreateCourier:
         del payload[field]
         with allure.step(f"Отправить запрос без поля «{field}»"):
             response = courier.create_courier(payload)
-        with allure.step("Проверить код ответа 400 и сообщение об ошибке"):
+        with allure.step("Проверить код ответа 400 и текст ошибки"):
             assert response.status_code == 400
-            assert response.json().get("message")
+            assert response.json()["message"] == ERROR_COURIER_NOT_ENOUGH_DATA
 
     @allure.title("Стенд создаёт курьера без поля firstName (дефект документации)")
     def test_create_courier_without_first_name(self, courier_data):
@@ -66,6 +67,4 @@ class TestCreateCourier:
             assert response.status_code == 201
             assert response.json() == {"ok": True}
         with allure.step("Удалить созданного курьера"):
-            courier_id = courier.get_courier_id(payload["login"], payload["password"])
-            if courier_id is not None:
-                courier.delete_courier(courier_id)
+            courier.delete_courier_by_credentials(payload["login"], payload["password"])
